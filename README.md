@@ -1,6 +1,8 @@
 # sit2chd
 Turn retro Mac game archives into bootable CHDs for MAME.
 
+Download: https://github.com/Starman99x/sit2chd/releases/latest
+
 ## SUPPORTED FORMATS: 
 
 `.sit` `.hqx` `.bin` `.cpt`
