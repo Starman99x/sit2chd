@@ -79,5 +79,5 @@ diff file (`MAME/diff`).
 ---
 
 #### CREDITS:
-Includes **libhfs** (hfsutils 3.2.6, GPL v2); full source is in the source folder.
-Made with **Claude** by **Starman99x**.
+- Includes **libhfs** (hfsutils 3.2.6, GPL v2).
+- Made with **Claude** by **Starman99x**.
