@@ -1,0 +1,66 @@
+name: Build Windows release
+
+on:
+  release:
+    types:
+      - published
+
+jobs:
+  build:
+    name: Build Windows x64
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up MSYS2 UCRT64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Compile sit2chd.exe
+        run: bash scripts/build-windows.sh
+
+      - name: Prepare release ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'dist/package' | Out-Null
+          Copy-Item 'dist/sit2chd.exe', 'README.md', 'sit2chd.ini', 'LICENSE' -Destination 'dist/package/'
+          Compress-Archive -Path 'dist/package/*' -DestinationPath 'dist/sit2chd-windows-x64.zip' -Force
+
+      - name: Save build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: sit2chd-windows-x64
+          path: dist/sit2chd-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  attach-release-asset:
+    name: Attach ZIP to GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download packaged executable
+        uses: actions/download-artifact@v8
+        with:
+          name: sit2chd-windows-x64
+          path: release
+
+      - name: Upload ZIP to the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" \
+            "release/sit2chd-windows-x64.zip" \
+            --clobber \
+            --repo "$GITHUB_REPOSITORY"
