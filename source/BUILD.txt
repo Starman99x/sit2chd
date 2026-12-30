@@ -1,0 +1,19 @@
+Windows x64 build (recommended: MSYS2 UCRT64)
+
+From the repository root, run:
+
+    bash scripts/build-windows.sh
+
+The script uses the UCRT64 GCC compiler and writes:
+
+    dist/sit2chd.exe
+
+Equivalent compiler command (from the repository root):
+
+gcc -O2 -s -DHAVE_CONFIG_H -Isource -municode -static -o dist/sit2chd.exe \
+  source/sit2chd.c source/block.c source/btree.c source/data.c source/file.c \
+  source/hfs.c source/low.c source/medium.c source/node.c source/record.c \
+  source/volume.c source/version.c source/os_win.c
+
+The -municode option selects the Windows Unicode wmain entry point.
+The GitHub Actions workflow uses the same build script.
